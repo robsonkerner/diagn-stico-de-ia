@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Diagnóstico IA | Mantvalley</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --blue: #0047FF;
+            --dark-blue: #0033CC;
+            --white: #FFFFFF;
+            --black: #000000;
+            --gray: #666666;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .slides {
+            display: flex;
+            transition: transform 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+            height: 100%;
+        }
+        
+        .slide {
+            min-width: 100vw;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: clamp(2rem, 5vw, 4rem);
+            position: relative;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        /* Eclipse Effect Background */
+        .eclipse-bg {
+            position: absolute;
+            width: 180vmax;
+            height: 180vmax;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .eclipse-white {
+            background: radial-gradient(circle, var(--white) 0%, transparent 70%);
+            opacity: 0.95;
+        }
+        
+        .eclipse-blue {
+            background: radial-gradient(circle, var(--blue) 0%, var(--dark-blue) 40%, transparent 70%);
+            opacity: 0.9;
+        }
+        
+        .eclipse-split {
+            background: linear-gradient(135deg, var(--white) 0%, var(--white) 45%, var(--blue) 55%, var(--dark-blue) 100%);
+            opacity: 0.08;
+        }
+        
+        /* Typography */
+        .logo {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--blue);
+            margin-bottom: 1rem;
+        }
+        
+        .giant {
+            font-size: clamp(2.5rem, 11vw, 7rem);
+            font-weight: 900;
+            line-height: 0.9;
+            letter-spacing: -0.04em;
+        }
+        
+        .title {
+            font-size: clamp(2rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+        }
+        
+        .subtitle {
+            font-size: clamp(1.2rem, 3.5vw, 2rem);
+            font-weight: 500;
+            line-height: 1.3;
+            opacity: 0.7;
+        }
+        
+        .body-large {
+            font-size: clamp(1.1rem, 3vw, 1.6rem);
+            font-weight: 400;
+            line-height: 1.5;
+        }
+        
+        .body {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            font-weight: 400;
+            line-height: 1.6;
+        }
+        
+        .label {
+            font-size: clamp(0.75rem, 1.8vw, 0.95rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Content wrapper for z-index */
+        .content {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+        }
+        
+        /* Slide 1: Cover */
+        .slide-1 {
+            background: var(--black);
+        }
+        
+        .slide-1 .giant {
+            background: linear-gradient(135deg, var(--white) 30%, var(--blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+        }
+        
+        .slide-1 .author {
+            margin-top: 3rem;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 600;
+            color: var(--blue);
+        }
+        
+        .slide-1 .author span {
+            display: block;
+            opacity: 0.5;
+            font-weight: 400;
+            margin-top: 0.5rem;
+        }
+        
+        /* Slide 2: Quote */
+        .slide-2 {
+            background: var(--white);
+            color: var(--black);
+        }
+        
+        .quote-large {
+            font-size: clamp(2rem, 7vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 2rem;
+        }
+        
+        .quote-source {
+            font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+            opacity: 0.5;
+            font-weight: 500;
+        }
+        
+        /* Slide 3: Problem - Blue */
+        .slide-3 {
+            background: var(--blue);
+        }
+        
+        .problem-grid {
+            display: grid;
+            gap: clamp(1.5rem, 4vw, 3rem);
+            margin-top: 2rem;
+        }
+        
+        .problem-item {
+            opacity: 0;
+            animation: slideUp 0.6s ease forwards;
+        }
+        
+        .problem-item:nth-child(1) { animation-delay: 0.1s; }
+        .problem-item:nth-child(2) { animation-delay: 0.2s; }
+        .problem-item:nth-child(3) { animation-delay: 0.3s; }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .problem-item h3 {
+            font-size: clamp(1.3rem, 3.5vw, 2rem);
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+        
+        .problem-item p {
+            opacity: 0.8;
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            line-height: 1.5;
+        }
+        
+        /* Slide 4: Intro Method */
+        .slide-4 {
+            background: var(--white);
+            color: var(--black);
+            text-align: center;
+            justify-content: center;
+        }
+        
+        .big-number {
+            font-size: clamp(10rem, 30vw, 20rem);
+            font-weight: 900;
+            line-height: 1;
+            background: linear-gradient(180deg, var(--blue) 0%, var(--dark-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        
+        /* Method slides 5-7 - Alternating */
+        .slide-5 {
+            background: var(--black);
+        }
+        
+        .slide-6 {
+            background: var(--white);
+            color: var(--black);
+        }
+        
+        .slide-7 {
+            background: var(--blue);
+        }
+        
+        .method-number {
+            font-size: clamp(4rem, 12vw, 8rem);
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            opacity: 0.15;
+        }
+        
+        .slide-6 .method-number {
+            color: var(--blue);
+        }
+        
+        .method-title {
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .method-desc {
+            font-size: clamp(1.1rem, 3vw, 1.6rem);
+            line-height: 1.5;
+            opacity: 0.8;
+            max-width: 800px;
+        }
+        
+        /* Question slides - White bg */
+        .question-slide {
+            background: var(--white);
+            color: var(--black);
+        }
+        
+        .q-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(50px, 12vw, 70px);
+            height: clamp(50px, 12vw, 70px);
+            background: var(--blue);
+            color: var(--white);
+            border-radius: 50%;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 2rem;
+        }
+        
+        .q-text {
+            font-size: clamp(1.5rem, 4.5vw, 2.8rem);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.01em;
+        }
+        
+        .q-hint {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            line-height: 1.6;
+            opacity: 0.6;
+            max-width: 900px;
+        }
+        
+        /* How to apply - Blue slides */
+        .step-slide {
+            background: var(--blue);
+        }
+        
+        .step-number {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+        
+        .step-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .step-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .step-list li {
+            font-size: clamp(1rem, 2.8vw, 1.4rem);
+            line-height: 1.8;
+            opacity: 0.9;
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        
+        .step-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            font-weight: 700;
+        }
+        
+        /* Scenario slides - Alternating */
+        .slide-19 {
+            background: var(--white);
+            color: var(--black);
+        }
+        
+        .slide-20 {
+            background: var(--blue);
+        }
+        
+        .scenario-badge {
+            display: inline-block;
+            background: var(--blue);
+            color: var(--white);
+            padding: 0.6rem 1.5rem;
+            border-radius: 100px;
+            font-size: clamp(0.85rem, 2vw, 1.1rem);
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .slide-20 .scenario-badge {
+            background: var(--white);
+            color: var(--blue);
+        }
+        
+        .scenario-title {
+            font-size: clamp(2rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .scenario-text {
+            font-size: clamp(1.1rem, 3vw, 1.6rem);
+            line-height: 1.6;
+            opacity: 0.8;
+            max-width: 900px;
+        }
+        
+        /* Closing slide */
+        .slide-21 {
+            background: var(--black);
+            text-align: center;
+            justify-content: center;
+        }
+        
+        .closing-title {
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--white) 0%, var(--blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.03em;
+        }
+        
+        .closing-text {
+            font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+            line-height: 1.5;
+            opacity: 0.7;
+            max-width: 800px;
+            margin: 0 auto 3rem;
+        }
+        
+        .mantvalley-footer {
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            font-weight: 800;
+            color: var(--blue);
+        }
+        
+        /* Navigation */
+        .navigation {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem clamp(1rem, 3vw, 2rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.4s ease;
+        }
+        
+        .navigation.hidden {
+            transform: translateY(120%);
+            opacity: 0;
+        }
+        
+        .nav-btn {
+            background: transparent;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            color: var(--white);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+        
+        .nav-btn:active {
+            transform: scale(0.9);
+            background: rgba(0, 71, 255, 0.2);
+            border-color: var(--blue);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+        
+        .progress {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .counter {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 50px;
+            text-align: center;
+        }
+        
+        .dots {
+            display: flex;
+            gap: 0.35rem;
+            max-width: 200px;
+            overflow: hidden;
+        }
+        
+        .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        
+        .dot.active {
+            background: var(--blue);
+            width: 24px;
+            border-radius: 2.5px;
+        }
+        
+        .touch-trigger {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            z-index: 999;
+        }
+        
+        @media (min-width: 768px) {
+            .problem-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (hover: hover) {
+            .nav-btn:hover:not(:disabled) {
+                background: rgba(0, 71, 255, 0.15);
+                border-color: var(--blue);
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="slides" id="slides">
+            <!-- Slide 1: Cover -->
+            <div class="slide slide-1">
+                <div class="eclipse-bg eclipse-split"></div>
+                <div class="content">
+                    <div class="logo">MANTVALLEY</div>
+                    <h1 class="giant">Diagnóstico<br>de IA</h1>
+                    <p class="subtitle">7 perguntas para descobrir onde sua IA está viva<br>(e onde foi para morrer)</p>
+                    <div class="author">
+                        Método Mantvalley
+                        <span>Transformação estratégica com IA</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 2: The Quote -->
+            <div class="slide slide-2">
+                <div class="eclipse-bg eclipse-white"></div>
+                <div class="content">
+                    <div class="label" style="color: var(--blue);">A Provocação</div>
+                    <p class="quote-large">"O departamento de TI é onde a IA vai para morrer"</p>
+                    <p class="quote-source">Ethan Mollick, Professor Wharton School<br>The Economist, Abril 2026</p>
+                </div>
+            </div>
+            
+            <!-- Slide 3: The Problem -->
+            <div class="slide slide-3">
+                <div class="eclipse-bg eclipse-blue"></div>
+                <div class="content">
+                    <div class="label">O Problema</div>
+                    <h2 class="title">IA morre quando vira checkbox</h2>
+                    <div class="problem-grid">
+                        <div class="problem-item">
+                            <h3>Compliance vazio</h3>
+                            <p>Métricas sem significado: "X% dos funcionários têm acesso"</p>
+                        </div>
+                        <div class="problem-item">
+                            <h3>Teatro corporativo</h3>
+                            <p>Apresentações bonitas, zero mudança no dia a dia</p>
+                        </div>
+                        <div class="problem-item">
+                            <h3>Tecnologia perdida</h3>
+                            <p>Tratada como mais um software no portfólio</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 4: Method Intro -->
+            <div class="slide slide-4">
+                <div class="content">
+                    <div class="big-number">7</div>
+                    <h2 class="title">Sete perguntas que<br>revelam a verdade</h2>
+                    <p class="body-large" style="opacity: 0.6;">Um método de 60-90 minutos para diagnóstico honesto</p>
+                </div>
+            </div>
+            
+            <!-- Slide 5: Pilar 1 -->
+            <div class="slide slide-5">
+                <div class="content">
+                    <div class="label">Pilar 1</div>
+                    <div class="method-number">01</div>
+                    <h2 class="method-title">Mapeamento de<br>Uso Real</h2>
+                    <p class="method-desc">Onde IA está sendo usada de verdade versus onde está parada no departamento de TI esperando aprovação</p>
+                </div>
+            </div>
+            
+            <!-- Slide 6: Pilar 2 -->
+            <div class="slide slide-6">
+                <div class="content">
+                    <div class="label" style="color: var(--blue);">Pilar 2</div>
+                    <div class="method-number">02</div>
+                    <h2 class="method-title">Conexão<br>Estratégica</h2>
+                    <p class="method-desc">Os casos de uso estão alinhados com suas 3-5 prioridades do ano ou são iniciativas soltas?</p>
+                </div>
+            </div>
+            
+            <!-- Slide 7: Pilar 3 -->
+            <div class="slide slide-7">
+                <div class="content">
+                    <div class="label">Pilar 3</div>
+                    <div class="method-number">03</div>
+                    <h2 class="method-title">Oportunidades<br>Ignoradas</h2>
+                    <p class="method-desc">Casos valiosos sendo sufocados por falta de atenção estratégica e recursos</p>
+                </div>
+            </div>
+            
+            <!-- Questions 8-14 -->
+            <div class="slide question-slide">
+                <div class="content">
+                    <div class="label" style="color: var(--blue);">Mapeamento de uso</div>
+                    <div class="q-number">1</div>
+                    <h3 class="q-text">Quem está usando IA na empresa hoje?</h3>
+                    <p class="q-hint">Liste nomes específicos e equipes. Mapeie ferramentas sendo usadas (ChatGPT, Copilot, outras), frequência real de uso, se é oficial ou "shadow IT"</p>
+                </div>
+            </div>
+            
+            <div class="slide question-slide">
+                <div class="content">
+                    <div class="label" style="color: var(--blue);">Mapeamento de uso</div>
+                    <div class="q-number">2</div>
+                    <h3 class="q-text">O que essas pessoas estão fazendo com IA?</h3>
+                    <p class="q-hint">Peça exemplos concretos da última semana. Identifique tarefas específicas, tempo economizado, ganho de qualidade, se é uso pontual ou rotina diária</p>
+                </div>
+            </div>
+            
+            <div class="slide question-slide">
+                <div class="content">
+                    <div class="label" style="color: var(--blue);">Mapeamento de uso</div>
+                    <div class="q-number">3</div>
+                    <h3 class="q-text">Alguém conseguiu fazer algo que não conseguia antes?</h3>
+                    <p class="q-hint">Busque mudanças qualitativas (novas capacidades), mudanças quantitativas (velocidade/volume), e impacto em resultados de negócio</p>
+                </div>
+            </div>
+            
+            <div class="slide question-slide">
+                <div class="content">
+                    <div class="label" style="color: var(--blue);">Conexão estratégica</div>
+                    <div class="q-number">4</div>
+                    <h3 class="q-text">Esses casos têm relação com as prioridades estratégicas?</h3>
+                    <p class="q-hint">Avalie se IA está em áreas críticas ou periféricas, se conecta com OKRs/metas, se há alinhamento ou dispersão de esforços</p>
+                </div>
+            </div>
+            
+            <div class="slide question-slide">
+                <div class="content">
+                    <div class="label" style="color: var(--blue);">Conexão estratégica</div>
+                    <div class="q-number">5</div>
+                    <h3 class="q-text">Se parássemos de investir em IA amanhã?</h3>
+                    <p class="q-hint">O que deixaríamos de conseguir fazer? Avalie dependência real versus uso cosmético. Há processos críticos rodando em IA?</p>
+                </div>
+            </div>
+            
+            <div class="slide question-slide">
+                <div class="content">
+                    <div class="label" style="color: var(--blue);">Oportunidades ignoradas</div>
+                    <div class="q-number">6</div>
+                    <h3 class="q-text">Quem tentou usar mas desistiu frustrado?</h3>
+                    <p class="q-hint">Investigue barreiras técnicas, falta de suporte, expectativas mal calibradas. Casos valiosos que não decolaram por falta de atenção</p>
+                </div>
+            </div>
+            
+            <div class="slide question-slide">
+                <div class="content">
+                    <div class="label" style="color: var(--blue);">Oportunidades ignoradas</div>
+                    <div class="q-number">7</div>
+                    <h3 class="q-text">Se pudéssemos resolver UMA dor com IA?</h3>
+                    <p class="q-hint">Qual seria? Sem limites técnicos. Busque problemas recorrentes, gargalos conhecidos, desejos de melhoria nunca priorizados</p>
+                </div>
+            </div>
+            
+            <!-- How to Apply 15-18 -->
+            <div class="slide step-slide">
+                <div class="content">
+                    <div class="label">Como aplicar</div>
+                    <div class="step-number">PASSO 1</div>
+                    <h2 class="step-title">Preparação</h2>
+                    <ul class="step-list">
+                        <li>Envie as 7 perguntas para liderança 3 dias antes</li>
+                        <li>Peça que cada líder traga 2-3 exemplos concretos</li>
+                        <li>Colete dados: quem tem acesso a quais ferramentas</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="slide step-slide">
+                <div class="content">
+                    <div class="label">Como aplicar</div>
+                    <div class="step-number">PASSO 2</div>
+                    <h2 class="step-title">Durante a sessão</h2>
+                    <ul class="step-list">
+                        <li>Reserve 60-90 minutos com a liderança</li>
+                        <li>10 minutos por pergunta em média</li>
+                        <li>Documente tudo: casos reais, frustrações, desejos</li>
+                        <li>Não julgue, não defenda — apenas mapeie</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="slide step-slide">
+                <div class="content">
+                    <div class="label">Como aplicar</div>
+                    <div class="step-number">PASSO 3</div>
+                    <h2 class="step-title">Análise final</h2>
+                    <ul class="step-list">
+                        <li>Últimos 20 minutos da reunião</li>
+                        <li>IA viva → impacto real + estratégico</li>
+                        <li>IA no limbo → uso sem propósito claro</li>
+                        <li>IA morta → investimento sem uso</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="slide step-slide">
+                <div class="content">
+                    <div class="label">Como aplicar</div>
+                    <div class="step-number">PASSO 4</div>
+                    <h2 class="step-title">Próximos passos</h2>
+                    <ul class="step-list">
+                        <li>Ampliar 1 caso que está funcionando</li>
+                        <li>Matar 1 investimento que não deu certo</li>
+                        <li>Testar 1 oportunidade ignorada</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Scenarios 19-20 -->
+            <div class="slide slide-19">
+                <div class="content">
+                    <div class="scenario-badge">Cenário A</div>
+                    <h2 class="scenario-title">Casos interessantes<br>sufocados</h2>
+                    <p class="scenario-text">Pessoas usando IA de forma criativa e gerando resultados. Mas sem atenção estratégica. Sem orçamento. Sem escala. Morrendo de inanição.</p>
+                </div>
+            </div>
+            
+            <div class="slide slide-20">
+                <div class="content">
+                    <div class="scenario-badge">Cenário B</div>
+                    <h2 class="scenario-title">Tecnologia cara<br>subutilizada</h2>
+                    <p class="scenario-text">Ferramentas compradas, licenças distribuídas, dashboards bonitos. Mas ninguém mudou nada no dia a dia. IA virou checkbox de compliance.</p>
+                </div>
+            </div>
+            
+            <!-- Closing 21 -->
+            <div class="slide slide-21">
+                <div class="eclipse-bg eclipse-split"></div>
+                <div class="content">
+                    <h2 class="closing-title">Diagnóstico é o primeiro passo</h2>
+                    <p class="closing-text">A diferença entre tecnologia e transformação é sutil na forma, mas abismal no resultado.</p>
+                    <div class="mantvalley-footer">MANTVALLEY</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="touch-trigger" id="touchTrigger"></div>
+    
+    <div class="navigation" id="navigation">
+        <button class="nav-btn" id="prevBtn">←</button>
+        <div class="progress">
+            <div class="counter" id="counter">1/21</div>
+            <div class="dots" id="dots"></div>
+        </div>
+        <button class="nav-btn" id="nextBtn">→</button>
+    </div>
+    
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 21;
+        const slidesEl = document.getElementById('slides');
+        const nav = document.getElementById('navigation');
+        const counter = document.getElementById('counter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const trigger = document.getElementById('touchTrigger');
+        const dotsEl = document.getElementById('dots');
+        
+        let hideTimeout;
+        let touchStartX = 0;
+        
+        // Create dots
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            if (i === 0) dot.classList.add('active');
+            dotsEl.appendChild(dot);
+        }
+        
+        function update() {
+            slidesEl.style.transform = `translateX(-${currentSlide * 100}vw)`;
+            counter.textContent = `${currentSlide + 1}/${totalSlides}`;
+            
+            document.querySelectorAll('.dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+            
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+            
+            showNav();
+        }
+        
+        function next() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                update();
+            }
+        }
+        
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                update();
+            }
+        }
+        
+        function showNav() {
+            nav.classList.remove('hidden');
+            clearTimeout(hideTimeout);
+            hideTimeout = setTimeout(() => nav.classList.add('hidden'), 3000);
+        }
+        
+        prevBtn.onclick = prev;
+        nextBtn.onclick = next;
+        
+        trigger.addEventListener('touchstart', showNav);
+        trigger.addEventListener('mouseenter', showNav);
+        nav.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+        nav.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => nav.classList.add('hidden'), 2000);
+        });
+        
+        // Swipe
+        slidesEl.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        
+        slidesEl.addEventListener('touchend', e => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 50) diff > 0 ? next() : prev();
+        });
+        
+        // Keyboard
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                next();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prev();
+            }
+        });
+        
+        setTimeout(() => nav.classList.add('hidden'), 3000);
+    </script>
+</body>
+</html>
